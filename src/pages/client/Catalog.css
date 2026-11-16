@@ -1126,20 +1126,19 @@
     /* Limitar altura compras no mobile */
   }
 }
-/* iOS < 15 não suporta aspect-ratio: sem isto o card fica com altura ~0 até a
-   foto carregar (cliente via só "barrinhas" vazias). padding-top reserva 4:3. */
-@supports not (aspect-ratio: 4 / 3) {
-  @media (max-width: 768px) {
-    .product-image-area {
-      height: 0;
-      padding-top: 75%;
-    }
+/* Mobile: altura da foto via padding-top (4:3), sem depender de aspect-ratio.
+   O height:100% da regra base anulava o aspect-ratio no Safari do iPhone
+   (visto no iOS 17.1) e o card colapsava em uma barra vazia. */
+@media (max-width: 768px) {
+  .product-image-area {
+    height: 0;
+    padding-top: 75%;
+  }
 
-    .product-image-area > .product-img,
-    .product-image-area > div:not(.product-quantity-indicators):not(.out-of-stock-overlay):not(.watermark-overlay) {
-      position: absolute;
-      top: 0;
-      left: 0;
-    }
+  .product-image-area > .product-img,
+  .product-image-area > div:not(.product-quantity-indicators):not(.out-of-stock-overlay):not(.watermark-overlay) {
+    position: absolute;
+    top: 0;
+    left: 0;
   }
 }
