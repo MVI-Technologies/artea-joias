@@ -31,7 +31,7 @@ import { generateRomaneioPDF } from '../../../utils/pdfGenerator'
 import { calcPrecoClienteNoLote } from '../../../utils/pricing'
 import { calcRomaneioTotals } from '../../../utils/romaneioTotals'
 
-const STATUS_OPTIONS = [
+export const STATUS_OPTIONS = [
   { value: 'aguardando_pagamento', label: 'Aguardando Pagamento', color: 'warning' },
   { value: 'pago_50_pct_s_frete', label: 'Pago Parcialmente sem frete', color: 'warning' },
   { value: 'pago', label: 'Pago sem frete', color: 'warning' },

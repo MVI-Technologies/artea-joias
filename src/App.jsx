@@ -24,6 +24,7 @@ import LotDetail from './pages/admin/lots/LotDetail'
 import LotForm from './pages/admin/lots/LotForm'
 import ClientList from './pages/admin/clients/ClientList'
 import ClientForm from './pages/admin/clients/ClientForm'
+import ClientStatus from './pages/admin/clients/ClientStatus'
 import OrderList from './pages/admin/orders/OrderList'
 import RomaneioList from './pages/admin/romaneios/RomaneioList'
 import RomaneioDetail from './pages/admin/romaneios/RomaneioDetail'
@@ -34,6 +35,7 @@ import Settings from './pages/admin/settings/Settings'
 import WhatsApp from './pages/admin/whatsapp/WhatsApp'
 import Marketing from './pages/admin/marketing/Marketing'
 import Financeiro from './pages/admin/financeiro/Financeiro'
+import LucroPorLink from './pages/admin/financeiro/LucroPorLink'
 import UserList from './pages/admin/users/UserList'
 
 // Client Pages (Nova Estrutura)
@@ -129,6 +131,7 @@ function AppRoutes() {
         {/* Gestão */}
         <Route path="marketing" element={<Marketing />} />
         <Route path="clientes" element={<ClientList />} />
+        <Route path="clientes/situacao" element={<ClientStatus />} />
         <Route path="clientes/novo" element={<ClientForm />} />
         <Route path="clientes/:id" element={<ClientForm />} />
         <Route path="clientes/importar" element={<ImportClients />} />
@@ -140,6 +143,7 @@ function AppRoutes() {
         <Route path="relatorios" element={<Reports />} />
         <Route path="configuracoes" element={<Settings />} />
         <Route path="financeiro" element={<Financeiro />} />
+        <Route path="financeiro/lucro" element={<LucroPorLink />} />
         <Route path="usuarios" element={<UserList />} />
         <Route path="whatsapp" element={<WhatsApp />} />
         

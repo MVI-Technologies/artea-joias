@@ -20,7 +20,9 @@ import {
   Truck,
   Award,
   FileSpreadsheet,
-  Megaphone
+  Megaphone,
+  ClipboardList,
+  TrendingUp
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import './Sidebar.css'
@@ -51,6 +53,11 @@ const menuItems = [
     badge: null
   },
   {
+    label: 'Situação dos Clientes',
+    icon: ClipboardList,
+    path: '/admin/clientes/situacao',
+  },
+  {
     label: 'Relatórios',
     icon: BarChart3,
     path: '/admin/relatorios',
@@ -59,6 +66,11 @@ const menuItems = [
     label: 'Controle Financeiro',
     icon: Wallet,
     path: '/admin/financeiro',
+  },
+  {
+    label: 'Lucro por Link',
+    icon: TrendingUp,
+    path: '/admin/financeiro/lucro',
   },
   {
     label: 'Usuários',

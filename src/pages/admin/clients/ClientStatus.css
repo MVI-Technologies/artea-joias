@@ -1,0 +1,89 @@
+.client-status-legend {
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.client-status-empty {
+  padding: var(--spacing-lg);
+}
+
+.client-status-row + .client-status-row {
+  border-top: 1px solid var(--border-color, #eee);
+}
+
+.client-status-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  padding: var(--spacing-md);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.client-status-header:disabled {
+  cursor: default;
+}
+
+.client-status-chevron {
+  width: 16px;
+  display: inline-flex;
+}
+
+.client-status-name {
+  font-weight: 600;
+  flex: 1;
+}
+
+.client-status-icon {
+  width: 20px;
+  display: inline-flex;
+}
+
+.client-status-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--spacing-md);
+  padding: 0 var(--spacing-md) var(--spacing-md);
+}
+
+.client-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color, #eee);
+  border-left-width: 4px;
+  border-radius: var(--border-radius);
+  background: var(--bg-card);
+  color: inherit;
+  text-decoration: none;
+}
+
+.client-status-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.client-status-card.situacao-aberto { border-left-color: var(--color-warning); }
+.client-status-card.situacao-pago { border-left-color: var(--color-success); }
+.client-status-card.situacao-despachado { border-left-color: var(--color-primary); }
+.client-status-card.situacao-concluido { border-left-color: var(--text-muted); }
+
+.client-status-card-title {
+  font-weight: 600;
+}
+
+.client-status-card-status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-weight: 500;
+}
+
+.client-status-page .text-sm {
+  font-size: var(--font-size-sm);
+}
