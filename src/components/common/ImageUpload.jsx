@@ -65,7 +65,9 @@ export default function ImageUpload({ value, onChange, onUploadStart, onUploadEn
           ctx.drawImage(img, 0, 0, width, height);
           canvas.toBlob((blob) => {
             if (!blob) { reject(new Error('Canvas is empty')); return; }
-            resolve(blob);
+            if (blob.type === 'image/webp') { resolve(blob); return; }
+            // Safari antigo não gera WebP e devolve PNG sem compressão (~1,5MB): cai para JPEG
+            canvas.toBlob((jpg) => jpg ? resolve(jpg) : reject(new Error('Canvas is empty')), 'image/jpeg', 0.8);
           }, 'image/webp', 0.8);
         };
         img.onerror = (error) => reject(error);
@@ -92,12 +94,13 @@ export default function ImageUpload({ value, onChange, onUploadStart, onUploadEn
       const compressedBlob = await compressImage(file, 1000);
 
       const cleanFileName = file.name.replace(/[^a-zA-Z0-9.]/g, '')
-      const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.webp`
+      const ext = compressedBlob.type === 'image/webp' ? 'webp' : 'jpg'
+      const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.${ext}`
       const filePath = `${fileName}`
 
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from(bucketName)
-        .upload(filePath, compressedBlob, { cacheControl: '31536000', contentType: 'image/webp' })
+        .upload(filePath, compressedBlob, { cacheControl: '31536000', contentType: compressedBlob.type })
 
       if (uploadError) throw uploadError
 
