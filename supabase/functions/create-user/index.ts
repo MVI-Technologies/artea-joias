@@ -18,6 +18,35 @@ Deno.serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
+    // --- Autorizacao: somente admin (auditoria 26/09/2026) -------------
+    // Esta funcao usa SERVICE_ROLE e esta publicada com verify_jwt=false,
+    // entao precisa validar o chamador aqui dentro. O papel vem da tabela
+    // clients (fonte de verdade), NUNCA de user_metadata: o proprio usuario
+    // consegue escrever no metadata via auth.updateUser.
+    const _jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+    if (!_jwt) {
+      return new Response(
+        JSON.stringify({ error: 'Nao autenticado' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const { data: { user: _caller }, error: _callerErr } = await supabase.auth.getUser(_jwt);
+    if (_callerErr || !_caller) {
+      return new Response(
+        JSON.stringify({ error: 'Sessao invalida' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const { data: _callerClient } = await supabase
+      .from('clients').select('role').eq('auth_id', _caller.id).maybeSingle();
+    if (_callerClient?.role !== 'admin') {
+      return new Response(
+        JSON.stringify({ error: 'Acesso restrito a administradores' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    // -------------------------------------------------------------------
+
     const { email, password, nome, telefone, role, instagram, cpf, aniversario, grupo, approved, cadastro_status, enderecos } = await req.json();
 
     if (!password || !nome || !telefone) {
