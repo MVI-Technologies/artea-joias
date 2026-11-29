@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../../lib/supabase'
 import { notifyCatalogClosed, sendRomaneiosAutomaticamente } from '../../../services/whatsapp'
 import CenteredLoader from '../../../components/common/CenteredLoader'
+import { duplicateLot as duplicateLotById } from '../../../utils/duplicateLot'
 import './LotList.css'
 
 export default function LotList() {
@@ -272,21 +273,7 @@ export default function LotList() {
     setProcessing(true)
 
     try {
-      const newLot = {
-        nome: `${showConfirmModal.lot.nome} (cópia)`,
-        descricao: showConfirmModal.lot.descricao,
-        status: 'aberto',
-        link_compra: `grupo-${Date.now()}`
-      }
-
-      const { data, error } = await supabase
-        .from('lots')
-        .insert(newLot)
-        .select()
-        .single()
-
-      if (error) throw error
-
+      const data = await duplicateLotById(showConfirmModal.lot.id)
       fetchLots()
       showToast('success', 'Grupo duplicado com sucesso!')
       navigate(`/admin/lotes/${data.id}`)

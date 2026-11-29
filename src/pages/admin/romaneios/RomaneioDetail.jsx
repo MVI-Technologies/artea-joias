@@ -20,7 +20,8 @@ import {
   Banknote,
   CreditCard,
   Wallet,
-  Package
+  Package,
+  RefreshCw
 } from 'lucide-react'
 import CenteredLoader from '../../../components/common/CenteredLoader'
 import { supabase } from '../../../lib/supabase'
@@ -356,21 +357,24 @@ export default function RomaneioDetail() {
     }
   }
 
+  // O preço gravado no item é o que a cliente comprou: editar quantidade não pode trocá-lo
+  // pelo preço de hoje. Só itens legados sem preço caem no cálculo atual.
+  const precoDoItem = (item) =>
+    Number(item.preco_unitario) > 0 ? Number(item.preco_unitario) : calcPrecoClienteNoLote(item.product, lot)
+
+  const comPreco = (item, preco) => {
+    const qty = Number(item.quantidade) || 0
+    return { ...item, preco_unitario: preco, valor_unitario: preco, valor_total: qty * preco, valor_recalculado: qty * preco }
+  }
+
+  // Ação explícita: troca todos os preços pelos atuais do link. Só vale ao salvar (Cancelar desfaz).
+  const recalcularPrecos = () => {
+    setEditedItems(prev => prev.map(item => comPreco(item, calcPrecoClienteNoLote(item.product, lot))))
+    toast.info('Preços atualizados para os valores atuais. Confira e salve, ou cancele para desfazer.')
+  }
+
   const enableEditMode = async () => {
-    // Recalculate prices for ALL existing items using current lot margins.
-    // This ensures the price shown in the UI (with margins) matches what gets saved.
-    // Without this, items whose quantity wasn't changed would save the old DB price.
-    setEditedItems(items.map(item => {
-      const precoCalculado = calcPrecoClienteNoLote(item.product, lot)
-      const qty = Number(item.quantidade) || 0
-      return {
-        ...item,
-        preco_unitario: precoCalculado,
-        valor_unitario: precoCalculado,
-        valor_total: qty * precoCalculado,
-        valor_recalculado: qty * precoCalculado
-      }
-    }))
+    setEditedItems(items.map(item => comPreco(item, precoDoItem(item))))
     setEditMode(true)
 
     // Fetch available products from the lot
@@ -427,10 +431,7 @@ export default function RomaneioDetail() {
         const isEmpty = newQuantity === '' || newQuantity == null
         const num = isEmpty ? 0 : Math.max(0, parseInt(newQuantity, 10) || 0)
         const quantidade = isEmpty ? '' : num
-        
-        // Use centralized pricing: handles null preco (GENERATED column) and lot margins
-        const precoArredondado = calcPrecoClienteNoLote(item.product, lot)
-        
+        const precoArredondado = precoDoItem(item)
         const valor_total = num * precoArredondado
         return { ...item, quantidade, valor_total, preco_unitario: precoArredondado, valor_unitario: precoArredondado, valor_recalculado: valor_total }
       }
@@ -884,6 +885,13 @@ export default function RomaneioDetail() {
                 <X size={16} /> Cancelar
               </button>
               <button
+                className="btn btn-outline"
+                onClick={recalcularPrecos}
+                title="Substitui os preços deste romaneio pelos preços atuais do link"
+              >
+                <RefreshCw size={16} /> Recalcular preços
+              </button>
+              <button
                 className="btn btn-primary"
                 onClick={() => setShowAddProductModal(true)}
                 disabled={loadingProducts}
@@ -1187,27 +1195,20 @@ export default function RomaneioDetail() {
                   <td className="col-var">{item.variacao || '-'}</td>
                   <td className="col-val">
                     {(() => {
-                      // Use centralized pricing for consistent display
-                      const precoBase = Number(item.product?.preco) || 0
-                      const precoCliente = calcPrecoClienteNoLote(item.product, lot)
-                      const adicional = Number(lot?.adicional_por_produto) || 0
-                      const escritorio = Number(lot?.escritorio_pct) || 0
-                      
-                      // In edit mode with lot margins, show both base and client price
-                      if ((adicional > 0 || escritorio > 0) && editMode && precoBase > 0) {
+                      const exibido = precoDoItem(item)
+                      const atual = calcPrecoClienteNoLote(item.product, lot)
+                      // Em edição, avisa quando o preço da compra difere do preço atual do link
+                      if (editMode && atual > 0 && Math.abs(atual - exibido) > 0.009) {
                         return (
-                          <span title={`Seu preço: R$ ${precoBase.toFixed(2)} | Porcentagem aplicada sobre o produto | Cliente vê: R$ ${precoCliente.toFixed(2)}`}>
-                            R$ {precoBase.toFixed(2)}
+                          <span title="Preço gravado na compra. Use 'Recalcular preços' para aplicar o valor atual.">
+                            R$ {exibido.toFixed(2)}
                             <br/>
-                            <small style={{ color: '#059669', fontSize: '10px', fontWeight: 600 }}>
-                              cliente: R$ {precoCliente.toFixed(2)}
+                            <small style={{ color: '#b45309', fontSize: '10px', fontWeight: 600 }}>
+                              atual: R$ {atual.toFixed(2)}
                             </small>
                           </span>
                         )
                       }
-                      
-                      // Show the final price: prefer saved preco_unitario, fallback to calculated
-                      const exibido = (item.preco_unitario != null && item.preco_unitario > 0) ? item.preco_unitario : precoCliente
                       return <>R$ {exibido.toFixed(2)}</>
                     })()}
                   </td>

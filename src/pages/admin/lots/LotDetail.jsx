@@ -41,6 +41,7 @@ import PortalDropdown from '../../../components/ui/PortalDropdown'
 import ConfirmationModal from '../../../components/common/ConfirmationModal'
 import { generateRelatorioFabricaPDF } from '../../../utils/pdfGenerator'
 import CenteredLoader from '../../../components/common/CenteredLoader'
+import { duplicateLot as duplicateLotById, copiarProdutos } from '../../../utils/duplicateLot'
 import './LotDetail.css'
 
 export default function LotDetail({ defaultTab }) {
@@ -346,18 +347,17 @@ export default function LotDetail({ defaultTab }) {
     if (selectedProducts.length === 0) return
 
     try {
-      const inserts = selectedProducts.map(productId => ({
-        lot_id: id,
-        product_id: productId,
-        quantidade_pedidos: 0,
-        quantidade_clientes: 0
-      }))
-
+      // Entra uma cópia do produto, não o mesmo produto de outro link (ver copiarProdutos).
+      const escolhidos = availableProducts.filter(p => selectedProducts.includes(p.id))
+      const copias = await copiarProdutos(escolhidos)
       const { error } = await supabase
         .from('lot_products')
-        .insert(inserts)
+        .insert(copias.map(productId => ({ lot_id: id, product_id: productId })))
 
-      if (error) throw error
+      if (error) {
+        await supabase.from('products').delete().in('id', copias)
+        throw error
+      }
 
       setShowAddProductModal(false)
       setSelectedProducts([])
@@ -689,33 +689,7 @@ export default function LotDetail({ defaultTab }) {
     setShowActionsMenu(false)
 
     try {
-      const newLot = {
-        nome: `${lot.nome} (cópia)`,
-        descricao: lot.descricao,
-        status: 'aberto',
-        link_compra: `grupo-${Date.now()}`
-      }
-
-      const { data, error } = await supabase
-        .from('lots')
-        .insert(newLot)
-        .select()
-        .single()
-
-      if (error) throw error
-
-      // Copiar produtos do lote original
-      if (products && products.length > 0) {
-        const newLotProducts = products.map(lp => ({
-          lot_id: data.id,
-          product_id: lp.product_id,
-          quantidade_pedidos: 0,
-          quantidade_clientes: 0
-        }))
-
-        await supabase.from('lot_products').insert(newLotProducts)
-      }
-
+      const data = await duplicateLotById(lot.id)
       showNotification('success', 'Catálogo duplicado com sucesso!')
       navigate(`/admin/lotes/${data.id}`)
     } catch (error) {

@@ -1,7 +1,14 @@
 # Preços mudando sozinhos entre grupos — diagnóstico e plano
 
-> **Status: aguardando decisão.** Nada aqui foi implementado. Documento
-> escrito para embasar a conversa com a cliente antes de executar.
+> **Status: implementado (29/11/2026).**
+> - Parte 1: `RomaneioDetail.jsx` preserva `preco_unitario` ao editar; botão
+>   "Recalcular preços" aplica os valores atuais só quando acionado.
+> - Parte 2: em vez de coluna de preço em `lot_products`, cada link passa a ter
+>   os próprios produtos — duplicar e "Adicionar Existente" copiam os produtos
+>   (`copiarProdutos` em `src/utils/duplicateLot.js`) e a migration `090`
+>   separou os que já eram compartilhados.
+> - Migration `091`: checkout calcula o preço no servidor; cliente só altera o
+>   comprovante do romaneio; contadores de peças recalculados ao excluir romaneio.
 
 ## O relato
 
