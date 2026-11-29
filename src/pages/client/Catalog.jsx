@@ -623,7 +623,8 @@ export default function Catalog() {
       if (existingInfo) {
         newCart = currentCart.map(item =>
           item.id === product.id && (item.variacao ?? '') === variacaoNorm
-            ? { ...item, quantity: item.quantity + qty, preco: precoFinal, lot_id: lot?.id ?? item.lot_id }
+            // Mesma regra do checkout_romaneio: vale o menor entre o preço já pedido e o atual
+            ? { ...item, quantity: item.quantity + qty, preco: Math.min(Number(item.preco) || precoFinal, precoFinal), lot_id: lot?.id ?? item.lot_id }
             : item
         )
       } else {
